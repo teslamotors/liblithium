@@ -77,6 +77,7 @@ static void create(gimli_hash_state *state, unsigned char sig[LITH_SIGN_LEN],
 
     gimli_hash_init(state);
     gimli_hash_update(state, &az[X25519_LEN], X25519_LEN);
+    gimli_hash_update(state, public_key, LITH_SIGN_PUBLIC_KEY_LEN);
     gimli_hash_update(state, prehash, LITH_SIGN_PREHASH_LEN);
     gimli_hash_final(state, secret_nonce_unreduced, X25519_LEN * 2);
     x25519_scalar_reduce(secret_nonce, secret_nonce_unreduced);
