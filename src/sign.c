@@ -86,7 +86,7 @@ static void create(gimli_hash_state *state, unsigned char sig[LITH_SIGN_LEN],
     gen_challenge(state, challenge, public_nonce, public_key, prehash);
 
     x25519_sign(response, challenge, secret_nonce, secret_scalar);
-    lith_memzero(secret_scalar, X25519_LEN);
+    lith_memzero(az, sizeof az);
 }
 
 void lith_sign_final_prehash(lith_sign_state *state,

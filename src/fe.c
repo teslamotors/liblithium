@@ -191,18 +191,17 @@ limb canon(fe a)
     return (limb)(((dlimb)res - 1) >> LITH_X25519_WBITS);
 }
 
-void inv(fe a)
+void inv(fe out, const fe a)
 {
-    fe b;
     int i;
-    (void)memcpy(b, a, sizeof(fe));
+    (void)memcpy(out, a, sizeof(fe));
     /* Raise to the p-2 = 0x7f..ffeb */
     for (i = 253; i >= 0; --i)
     {
-        sqr1(a);
+        sqr1(out);
         if (i >= 8 || ((0xeb >> i) & 1))
         {
-            mul1(a, b);
+            mul1(out, a);
         }
     }
 }

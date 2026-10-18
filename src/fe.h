@@ -79,7 +79,10 @@ void sqr1(fe a);
 
 limb canon(fe a);
 
-void inv(fe a);
+/*
+ * out must not alias a.
+ */
+void inv(fe out, const fe a);
 
 sdlimb asr(sdlimb x, int b);
 

@@ -12,6 +12,7 @@
 #include <lithium/watchdog.h>
 
 #include "fe.h"
+#include "memzero.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -85,6 +86,7 @@ static void ladder_part2(feq P, feq Q, const fe t, const fe x)
 static void x25519_q(feq P, const unsigned char k[X25519_LEN], const fe x)
 {
     feq Q;
+    fe t;
     limb swap = 0;
     int i;
     (void)memcpy(X(Q), x, sizeof(fe));
@@ -95,7 +97,6 @@ static void x25519_q(feq P, const unsigned char k[X25519_LEN], const fe x)
 
     for (i = X25519_BITS - 1; i >= 0; --i)
     {
-        fe t;
         const limb kb = (limb)-(int)((k[i / 8] >> (i % 8)) & 1);
         cswap(swap ^ kb, P, Q);
         swap = kb;
@@ -107,14 +108,21 @@ static void x25519_q(feq P, const unsigned char k[X25519_LEN], const fe x)
     }
 
     cswap(swap, P, Q);
+    /* Q and t are derived from the secret scalar. */
+    lith_memzero(Q, sizeof Q);
+    lith_memzero(t, sizeof t);
 }
 
 static void feq_to_bytes(unsigned char out[X25519_LEN], feq P)
 {
-    inv(Z(P));
-    mul1(X(P), Z(P));
+    fe zinv;
+    inv(zinv, Z(P));
+    mul1(X(P), zinv);
     (void)canon(X(P));
     write_limbs(out, X(P));
+    /* Z(P) and its inverse may be derived from a secret scalar. */
+    lith_memzero(zinv, sizeof zinv);
+    lith_memzero(Z(P), sizeof(fe));
 }
 
 void x25519(unsigned char out[X25519_LEN],
@@ -152,6 +160,8 @@ void x25519(unsigned char out[X25519_LEN],
 
     x25519_q(P, k, x);
     feq_to_bytes(out, P);
+    /* k is the clamped secret scalar. */
+    lith_memzero(k, sizeof k);
 }
 
 #define BASE_POINT 9U
@@ -274,6 +284,8 @@ void x25519_scalar_reduce(unsigned char r[X25519_LEN],
     (void)memset(b, 0, sizeof b);
     sc_montmul(b, a, R2modL);
     write_limbs(r, b);
+    lith_memzero(a, sizeof a);
+    lith_memzero(b, sizeof b);
 }
 
 void x25519_base_uniform(unsigned char out[X25519_LEN],
@@ -381,4 +393,5 @@ void x25519_sign(unsigned char response[X25519_LEN],
     (void)memset(a, 0, sizeof a);
     sc_montmul(a, r, R2modL);
     write_limbs(response, a);
+    lith_memzero(r, sizeof r);
 }
