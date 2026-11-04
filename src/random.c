@@ -53,18 +53,36 @@ void lith_random_bytes(unsigned char *buf, size_t len)
     BCryptCloseAlgorithmProvider(h, 0);
 #elif USE_URANDOM
     static const char urandom[] = "/dev/urandom";
-    int fd = open(urandom, O_RDONLY);
+    int fd;
+    size_t read_bytes = 0;
+
+    fd = open(urandom, O_RDONLY);
     if (fd < 0)
     {
         fprintf(stderr, "failed to open %s: %s\n", urandom, strerror(errno));
         abort();
     }
-    if (read(fd, buf, len) != (ssize_t)len)
+    while (read_bytes < len)
     {
-        fprintf(stderr, "couldn't read %zu bytes from %s: %s\n", len, urandom,
-                strerror(errno));
-        close(fd);
-        abort();
+        ssize_t n = read(fd, &buf[read_bytes], len - read_bytes);
+        if (n < 0)
+        {
+            if (errno == EINTR)
+            {
+                continue;
+            }
+            fprintf(stderr, "couldn't read %zu bytes from %s: %s\n", len, urandom,
+                    strerror(errno));
+            close(fd);
+            abort();
+        }
+        else if (n == 0)
+        {
+            fprintf(stderr, "unexpected EOF reading from %s\n", urandom);
+            close(fd);
+            abort();
+        }
+        read_bytes += (size_t)n;
     }
     close(fd);
 #else

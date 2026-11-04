@@ -18,7 +18,7 @@
 
 void hydro_random_buf(void *out, size_t out_len)
 {
-    lith_random_bytes(out, out_len);
+    lith_random_bytes((unsigned char *)out, out_len);
 }
 
 void hydro_hash_keygen(uint8_t key[hydro_hash_KEYBYTES])
@@ -53,7 +53,7 @@ int hydro_hash_init(hydro_hash_state *state,
 
 int hydro_hash_update(hydro_hash_state *state, const void *in_, size_t in_len)
 {
-    gimli_hash_update(state, in_, in_len);
+    gimli_hash_update(state, (const unsigned char *)in_, in_len);
     return 0;
 }
 
