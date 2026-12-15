@@ -33,8 +33,8 @@ setup(
     packages=["lithium"],
     include_package_data=True,
     package_data={"build_tools": ["ffibuilder.py"]},
-    install_requires=["cffi>=1.17.1"],
-    setup_requires=["cffi>=1.17.1", "setuptools_scm"],
+    install_requires=["cffi>=2.1.1"],
+    setup_requires=["cffi>=2.1.1", "setuptools_scm"],
     cffi_modules=["ffibuilder.py:ffibuilder"],
     entry_points={
         "console_scripts": [
