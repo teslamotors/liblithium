@@ -214,6 +214,7 @@ if "host" in targets:
             "-Wno-variadic-macros",
             "-Wno-format-non-iso",
             "-Wno-unsafe-buffer-usage",
+            "-Wno-implicit-void-ptr-cast",
             "-Werror",
             "-O3",
             "-g",
