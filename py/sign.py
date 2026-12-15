@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from lithium._lithium import ffi, lib
+from lithium._random import _check_error
 
 
 def _array_from_buffer(length, data):
@@ -64,6 +65,7 @@ def keygen():
     pk_buf = _new_array(lib.LITH_SIGN_PUBLIC_KEY_LEN)
     sk_buf = _new_array(lib.LITH_SIGN_SECRET_KEY_LEN)
     lib.lith_sign_keygen(pk_buf, sk_buf)
+    _check_error()
     return (bytes(pk_buf), bytes(sk_buf))
 
 
