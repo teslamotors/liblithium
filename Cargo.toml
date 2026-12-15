@@ -19,7 +19,7 @@ include = ["/src/", "/include/", "/rust/", "!SCons*", "!Dockerfile", "!*.bash"]
 path = "rust/src/lib.rs"
 
 [build-dependencies]
-bindgen = "0.71"
+bindgen = "0.73"
 cc = { version = "1.2", features = ["parallel"] }
 
 [profile.release]
