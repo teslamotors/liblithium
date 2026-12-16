@@ -57,13 +57,7 @@ static void create(gimli_hash_state *state, unsigned char sig[LITH_SIGN_LEN],
 
     const unsigned char *const public_key = &secret_key[X25519_LEN];
 
-    /* Use the signature buffer as scratch space for the secret nonce
-     * to save stack space and so it will be overwritten by the signature.
-     * The public nonce will be written first, and the reduced secret nonce is
-     * still needed afterward, so use the second half of the signature buffer
-     * for the reduced secret nonce. */
-    unsigned char *const secret_nonce_unreduced = &sig[0];
-    unsigned char *const secret_nonce = &sig[X25519_LEN];
+    unsigned char secret_nonce[X25519_LEN * 2];
 
     unsigned char az[X25519_LEN * 2];
     unsigned char *const secret_scalar = &az[0];
@@ -79,14 +73,15 @@ static void create(gimli_hash_state *state, unsigned char sig[LITH_SIGN_LEN],
     gimli_hash_update(state, &az[X25519_LEN], X25519_LEN);
     gimli_hash_update(state, public_key, LITH_SIGN_PUBLIC_KEY_LEN);
     gimli_hash_update(state, prehash, LITH_SIGN_PREHASH_LEN);
-    gimli_hash_final(state, secret_nonce_unreduced, X25519_LEN * 2);
-    x25519_scalar_reduce(secret_nonce, secret_nonce_unreduced);
+    gimli_hash_final(state, secret_nonce, sizeof secret_nonce);
+    x25519_scalar_reduce(secret_nonce, secret_nonce);
     x25519_base_uniform(public_nonce, secret_nonce);
 
     gen_challenge(state, challenge, public_nonce, public_key, prehash);
 
     x25519_sign(response, challenge, secret_nonce, secret_scalar);
     lith_memzero(az, sizeof az);
+    lith_memzero(secret_nonce, sizeof secret_nonce);
 }
 
 void lith_sign_final_prehash(lith_sign_state *state,
