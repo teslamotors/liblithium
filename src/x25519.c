@@ -390,7 +390,7 @@ void x25519_sign(unsigned char response[X25519_LEN],
     read_limbs(a, secret_scalar);
     read_limbs(h, challenge);
     sc_montmul(r, a, h);
-    (void)memset(a, 0, sizeof a);
+    lith_memzero(a, sizeof a);
     sc_montmul(a, r, R2modL);
     write_limbs(response, a);
     lith_memzero(r, sizeof r);
