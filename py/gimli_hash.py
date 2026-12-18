@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from lithium._lithium import ffi, lib
+from lithium.sign import _bytes_like
 
 
 class GimliHash:
@@ -17,7 +18,7 @@ class GimliHash:
         """
         Feed new data to be hashed.
         """
-        buf = ffi.from_buffer(bytes(data))
+        buf = ffi.from_buffer(_bytes_like(data, "data"))
         lib.gimli_hash_update(self._hash_state, buf, len(buf))
 
     def final(self, n=lib.GIMLI_HASH_DEFAULT_LEN):
