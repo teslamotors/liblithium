@@ -5,6 +5,18 @@ from lithium._lithium import ffi, lib
 from lithium._random import _check_error
 
 
+def _bytes_like(data, what):
+    """Reject anything that is not bytes-like before it reaches C.
+
+    bytes(n) silently produces n NUL bytes, so an int passed by mistake - a
+    length, or a variable that was meant to hold the payload - would be signed
+    or hashed as zeros instead of raising.
+    """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError(f"{what} must be bytes-like, not {type(data).__name__}")
+    return bytes(data)
+
+
 def _array_from_buffer(length, data):
     b = bytes(data)
     if len(b) != length:
@@ -29,7 +41,7 @@ class Sign:
         """
         Feed new data to the signature computation.
         """
-        buf = ffi.from_buffer(bytes(data))
+        buf = ffi.from_buffer(_bytes_like(data, "data"))
         lib.lith_sign_update(self._sign_state, buf, len(buf))
 
     def final_create(self, secret_key):
